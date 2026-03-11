@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contrôle Bluetooth</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+      background-color: #f0f0f0;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      transition: transform 0.1s;
+    }
+    button:hover {
+      transform: scale(1.1);
+    }
+    .arrow-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🔵 Contrôle Bluetooth</h1>
+
+  <button onclick="connectBluetooth()" style="padding:12px 25px; font-size:16px; margin-bottom:30px; cursor:pointer;">
+    🔵 Connexion Bluetooth
+  </button>
+
+  <div class="arrow-container">
+    <button onclick="sendCommand('L')" style="font-size:40px; padding:20px; cursor:pointer;">⬅️</button>
+    <button onclick="sendCommand('F')" style="font-size:40px; padding:20px; cursor:pointer;">⬆️</button>
+    <button onclick="sendCommand('B')" style="font-size:40px; padding:20px; cursor:pointer;">⬇️</button>
+    <button onclick="sendCommand('R')" style="font-size:40px; padding:20px; cursor:pointer;">➡️</button>
+  </div>
+
+  <script>
+    let device;
+    let characteristic;
+
+    async function connectBluetooth() {
+      try {
+        device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: ['00001101-0000-1000-8000-00805f9b34fb']
+        });
+
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService('00001101-0000-1000-8000-00805f9b34fb');
+        characteristic = await service.getCharacteristic('00001101-0000-1000-8000-00805f9b34fb');
+
+        alert("✅ Connecté !");
+      } catch (error) {
+        alert("❌ Erreur de connexion : " + error);
+      }
+    }
+
+    function sendCommand(cmd) {
+      if (!characteristic) {
+        alert("⚠️ Connecte d'abord le Bluetooth !");
+        return;
+      }
+      const encoder = new TextEncoder();
+      characteristic.writeValue(encoder.encode(cmd));
+    }
+  </script>
+
+</body>
+</html>
